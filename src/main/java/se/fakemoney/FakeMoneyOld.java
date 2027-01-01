@@ -1,4 +1,4 @@
-package se.fakemoney;
+package class FakeMoneyOld
 
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.fabricmc.api.ClientModInitializer;
