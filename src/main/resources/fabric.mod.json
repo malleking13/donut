@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "fakemoney",
+  "version": "1.0.0",
+  "name": "Fake Money (visual)",
+  "environment": "client",
+  "entrypoints": { "client": ["se.fakemoney.FakeMoney"] },
+  "depends": { "fabricloader": ">=0.19.5", "minecraft": "26.3", "fabric-api": "*" }
+}
