@@ -59,7 +59,7 @@ public class FakeMoney implements ClientModInitializer {
                 say("[FakeMoney] Inte tillräckligt med låtsaspengar.", ChatFormatting.RED);
             } else {
                 balance = balance.subtract(amount);
-                say("[FAKE] You paid " + p[1] + " $" + format(amount), ChatFormatting.GREEN);
+                paidMessage(p[1], amount);
             }
             return false;
         });
@@ -83,8 +83,7 @@ public class FakeMoney implements ClientModInitializer {
         if (sidebar == null) return;
 
         Component line = Component.literal("$ ").withStyle(ChatFormatting.GREEN)
-            .append(Component.literal("Money ").withStyle(ChatFormatting.WHITE))
-            .append(Component.literal(format(balance)).withStyle(ChatFormatting.GREEN));
+            .append(Component.literal(format(balance)).withStyle(ChatFormatting.WHITE));
 
         for (PlayerScoreEntry entry : board.listPlayerScores(sidebar)) {
             PlayerTeam team = board.getPlayersTeam(entry.owner());
@@ -105,8 +104,19 @@ public class FakeMoney implements ClientModInitializer {
         }
     }
 
+    /** Same look as the server's own payment line. */
+    private static void paidMessage(String typed, BigDecimal amount) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.getConnection() == null) return;
+        var info = mc.getConnection().getPlayerInfoIgnoreCase(typed);
+        String name = info == null ? typed : info.getProfile().name();
+        mc.player.sendSystemMessage(Component.literal("You paid ").withStyle(ChatFormatting.WHITE)
+            .append(Component.literal(name).withStyle(style -> style.withColor(0x3498FF)))
+            .append(Component.literal(" $ " + format(amount)).withStyle(ChatFormatting.GREEN)));
+    }
+
     private static boolean isMoney(String s) {
-        return s.replaceAll("§.", "").toLowerCase(Locale.ROOT).contains("money");
+        return s.replaceAll("§.", "").trim().matches("(?i)\\$\\s*[\\d.,]+\\s*[kmbt]?");
     }
 
     static BigDecimal parse(String s) {
